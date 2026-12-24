@@ -3,7 +3,8 @@
 	<Import Project="IconFont.props" />
 
 	<PropertyGroup>
-		<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>$(TargetFrameworks);net11.0-android;net11.0-ios;net11.0-maccatalyst;net11.0-windows10.0.19041.0;net11.0</TargetFrameworks>
 		<EnableWindowsTargeting>true</EnableWindowsTargeting>
 
 		<UseMaui>true</UseMaui>
@@ -28,18 +29,24 @@
 		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
 		<CompilerGeneratedFilesOutputPath>$(IntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
 		<Authors>Gerald Versluis; Andreas Reitberger</Authors>
-		<Version>1.0.0</Version>
+		<Version>1.0.1</Version>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and $([System.String]::Copy('$(TargetFramework)').StartsWith('net10.0'))">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and $([System.String]::Copy('$(TargetFramework)').StartsWith('net11.0'))">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+		<!-- No .pri resources to ship, and MakePri.exe can't run when packing on macOS. -->
+		<AppxGeneratePriEnabled Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">false</AppxGeneratePriEnabled>
+		<IncludeProjectPriFile Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">false</IncludeProjectPriFile>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<Compile Remove="generated/**/*.cs" />
-		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="[10.0.90,)" Condition="$([System.String]::Copy('$(TargetFramework)').StartsWith('net10.0'))" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="[11.0.20,)" Condition="$([System.String]::Copy('$(TargetFramework)').StartsWith('net11.0'))" />
+		<!--<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />-->
 	</ItemGroup>
 
 	<!-- Register all defined fonts as MauiFont -->
